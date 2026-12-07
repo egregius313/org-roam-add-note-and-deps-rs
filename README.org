@@ -9,6 +9,13 @@ This is a helper utility to make it easier to [[man:git-add(1)][~git add~]] Org 
 notes they reference, and associated assets (e.g. photos specified with ~file:~
 links).
 
+* Nix
+
+The flake supports ~x86_64-linux~, ~aarch64-linux~, and ~aarch64-darwin~.
+Build with ~nix build~, run with ~nix run~, or enter a development shell with
+~nix develop~. If using direnv with nix-direnv, run ~direnv allow~ to load the
+shell automatically.
+
 * Usage
 
 #+begin_src
