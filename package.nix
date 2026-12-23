@@ -1,4 +1,4 @@
-{ lib, rustPlatform, pkg-config, libgit2, sqlite }:
+{ lib, rustPlatform, pkg-config, sqlite }:
 
 rustPlatform.buildRustPackage {
   pname = "add-note-and-deps";
@@ -8,7 +8,9 @@ rustPlatform.buildRustPackage {
   cargoLock.lockFile = ./Cargo.lock;
 
   nativeBuildInputs = [ pkg-config ];
-  buildInputs = [ libgit2 sqlite ];
+  buildInputs = [ sqlite ];
+
+  LIBGIT2_NO_VENDOR = "0";
 
   meta = {
     description = "Add org-roam notes and their dependencies to a Git repository";
