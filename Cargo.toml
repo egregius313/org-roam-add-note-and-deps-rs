@@ -7,7 +7,7 @@ edition = "2024"
 anyhow = "1.0.105"
 clap = { version = "4.6.10", features = ["derive"] }
 env_logger = "0.11.13"
-git2 = "0.22.0"
+git2 = { version = "0.22.0", features = ["vendored-libgit2"] }
 log = "0.4.35"
 rusqlite = "0.44.0"
 soft-canonicalize = "0.5.6"
