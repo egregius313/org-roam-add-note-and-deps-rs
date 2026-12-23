@@ -1,4 +1,4 @@
-use rusqlite::types::{FromSql, ToSql};
+use rusqlite::types::{Assign, FromSql, ToSql};
 use std::{
     env::current_dir,
     path::{Path, PathBuf},
@@ -47,9 +47,9 @@ impl<T: Into<PathBuf>> From<T> for RoamFile {
 }
 
 impl ToSql for RoamFile {
-    fn to_sql(&self) -> rusqlite::Result<rusqlite::types::ToSqlOutput<'_>> {
+    fn to_sql(&self, a: Assign<'_>) -> rusqlite::Result<()> {
         let path = format!(r#""{}""#, self.0.to_str().unwrap());
-        Ok(rusqlite::types::ToSqlOutput::from(path))
+        path.to_sql(a)
     }
 }
 
@@ -70,5 +70,24 @@ impl FromSql for RoamFile {
             }
             _ => Err(InvalidType),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::RoamFile;
+    use rusqlite::Connection;
+
+    #[test]
+    fn sql_round_trip_preserves_quoted_path() -> rusqlite::Result<()> {
+        let conn = Connection::open_in_memory()?;
+        let file = RoamFile::from("/tmp/org-roam/a note.org");
+
+        let stored: String = conn.query_row("SELECT ?1", [&file], |row| row.get(0))?;
+        assert_eq!(stored, "\"/tmp/org-roam/a note.org\"");
+
+        let restored: RoamFile = conn.query_row("SELECT ?1", [&file], |row| row.get(0))?;
+        assert_eq!(restored, file);
+        Ok(())
     }
 }
