@@ -18,6 +18,10 @@ shell automatically.
 
 * Usage
 
+Printed paths are relative to the Git workdir by default. Use ~--absolute-paths~
+to print absolute paths instead; ~--add~ always stages paths relative to the
+workdir.
+
 #+begin_src
 Add an org-roam note and all its dependencies to the git repository
 
@@ -30,6 +34,7 @@ Options:
       --add                    Add files to git index instead of printing them
       --exclude-unchanged      Only consider files that are new or modified in git
       --show-all               Show all files, not just modified ones
+      --absolute-paths         Print absolute paths instead of paths relative to the Git workdir
       --roam-db <ORG_ROAM_DB>  Path to org-roam database (if not specified, will try to find it in ~/.emacs.d/.local/cache/org-roam.db)
   -h, --help                   Print help
 #+end_src

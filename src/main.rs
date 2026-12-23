@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use add_note_and_deps::{
     RoamFile,
     git::{find_git_repo, is_modified},
-    references::{ReferencedFiles, transitive_closure_of_files},
+    references::transitive_closure_of_files,
 };
 
 /// Add an org-roam note and all its dependencies to the git repository.
@@ -22,6 +22,9 @@ struct Args {
     /// Show all files, not just modified ones
     #[arg(long, action = clap::ArgAction::SetTrue)]
     show_all: bool,
+    /// Print absolute paths instead of paths relative to the Git workdir
+    #[arg(long, action = clap::ArgAction::SetTrue)]
+    absolute_paths: bool,
     /// Path to org-roam database (if not specified, will try to find it in ~/.emacs.d/.local/cache/org-roam.db)
     #[arg(long = "roam-db")]
     org_roam_db: Option<PathBuf>,
@@ -44,7 +47,7 @@ fn main() -> anyhow::Result<()> {
     let conn = Connection::open(db_path)?;
     info!("Connected to database");
 
-    let ReferencedFiles { notes, assets } = if args.exclude_unchanged {
+    let files = if args.exclude_unchanged {
         transitive_closure_of_files(&conn, &args.files, |file| {
             is_modified(&repo, file.as_ref()).unwrap_or(false)
         })?
@@ -55,22 +58,20 @@ fn main() -> anyhow::Result<()> {
 
     if args.add {
         let mut index = repo.index()?;
-        for file in notes {
-            index.add_path(file.as_ref())?;
-        }
-        for file in assets {
-            index.add_path(&file)?;
+        for (_, relative_path) in files.workdir_relative_paths(&repo) {
+            index.add_path(&relative_path?)?;
         }
         index.write()?;
-    } else {
-        for file in notes {
-            if args.show_all || is_modified(&repo, file.as_ref())? {
-                println!("{}", file);
+    } else if args.absolute_paths {
+        for file in files.paths() {
+            if args.show_all || is_modified(&repo, file)? {
+                println!("{}", file.display());
             }
         }
-        for file in assets {
-            if args.show_all || is_modified(&repo, file.as_ref())? {
-                println!("{}", file.display());
+    } else {
+        for (file, relative_path) in files.workdir_relative_paths(&repo) {
+            if args.show_all || is_modified(&repo, file)? {
+                println!("{}", relative_path?.display());
             }
         }
     }
