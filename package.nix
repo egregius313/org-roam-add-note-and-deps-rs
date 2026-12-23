@@ -10,8 +10,10 @@ rustPlatform.buildRustPackage {
   nativeBuildInputs = [ pkg-config ];
   buildInputs = [ sqlite ];
 
-  LIBGIT2_NO_VENDOR = "0";
-
+  env = {
+    LIBGIT2_NO_VENDOR = "0";    
+  };
+  
   meta = {
     description = "Add org-roam notes and their dependencies to a Git repository";
     mainProgram = "add-note-and-deps";

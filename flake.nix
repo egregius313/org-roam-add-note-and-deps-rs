@@ -17,6 +17,7 @@
         default = pkgs.mkShell {
           inputsFrom = [ (pkgs.callPackage ./package.nix { }) ];
           packages = [ pkgs.cargo pkgs.rustc ];
+          LIBGIT2_NO_VENDOR = "0";
         };
       });
     };
