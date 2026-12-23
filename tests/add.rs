@@ -15,7 +15,7 @@ impl Fixture {
     fn new() -> anyhow::Result<Self> {
         let root = tempfile::tempdir()?;
         let repo = Repository::init(root.path().join("repo"))?;
-        let db_path = root.path().join(".emacs.d/.local/cache/org-roam.db");
+        let db_path = root.path().join("emacs.d/org-roam.db");
         fs::create_dir_all(db_path.parent().unwrap())?;
         let db = Connection::open(db_path)?;
         db.execute_batch(
@@ -28,6 +28,7 @@ impl Fixture {
         Command::new(env!("CARGO_BIN_EXE_add-note-and-deps"))
             .current_dir(cwd)
             .env("HOME", self.root.path())
+            .env_remove("XDG_CONFIG_HOME")
             .args(args)
             .arg(note)
             .output()

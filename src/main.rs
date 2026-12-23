@@ -1,6 +1,6 @@
 //! A tool to add an org-roam note and all its dependencies to the git repository.
 use clap::Parser;
-use log::info;
+use log::{debug, info};
 use rusqlite::Connection;
 use std::path::PathBuf;
 
@@ -25,7 +25,13 @@ struct Args {
     /// Print absolute paths instead of paths relative to the Git workdir
     #[arg(long, action = clap::ArgAction::SetTrue)]
     absolute_paths: bool,
-    /// Path to org-roam database (if not specified, will try to find it in ~/.emacs.d/.local/cache/org-roam.db)
+    /// Enable debug logging
+    #[arg(long, action = clap::ArgAction::SetTrue)]
+    debug: bool,
+    /// User Emacs directory to use when locating the database
+    #[arg(long)]
+    user_emacs_directory: Option<PathBuf>,
+    /// Path to org-roam database (overrides automatic discovery)
     #[arg(long = "roam-db")]
     org_roam_db: Option<PathBuf>,
     /// Files to start from
@@ -34,14 +40,32 @@ struct Args {
 }
 
 fn main() -> anyhow::Result<()> {
-    env_logger::init();
-
     let args = Args::parse();
+    if args.debug {
+        env_logger::Builder::new()
+            .filter_level(log::LevelFilter::Debug)
+            .init();
+    } else {
+        env_logger::init();
+    }
+
+    // Validate an explicit directory even when an explicit database is also supplied.
+    if let Some(directory) = &args.user_emacs_directory {
+        add_note_and_deps::emacs::validate_user_emacs_directory(directory)?;
+    }
 
     let repo = find_git_repo()?;
     info!("Found git repository at {}", repo.path().display());
 
-    let db_path = add_note_and_deps::resolve_org_roam_db_path()?;
+    let db_path = if let Some(path) = args.org_roam_db {
+        debug!("Checking explicit org-roam database: {}", path.display());
+        if !path.is_file() {
+            anyhow::bail!("Org-roam database not found: {}", path.display());
+        }
+        path
+    } else {
+        add_note_and_deps::roam_db::resolve_org_roam_db_path(args.user_emacs_directory.as_deref())?
+    };
     info!("Using org-roam database at {}", db_path.display());
 
     let conn = Connection::open(db_path)?;
