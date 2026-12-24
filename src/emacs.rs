@@ -29,12 +29,15 @@ pub fn resolve_user_emacs_directory() -> anyhow::Result<PathBuf> {
 
     #[cfg(target_family = "unix")]
     {
-        if let Some(home) = env::home_dir() {
+        let home = env::home_dir();
+        if let Some(home) = &home {
             candidates.push(home.join(".emacs.d"));
-            candidates.push(home.join(".config/emacs"));
         }
         if let Ok(xdg) = env_var_as_path("XDG_CONFIG_HOME") {
             candidates.push(xdg.join("emacs"));
+        }
+        if let Some(home) = &home {
+            candidates.push(home.join(".config/emacs"));
         }
     }
     #[cfg(target_family = "windows")]

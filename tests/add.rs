@@ -15,7 +15,7 @@ impl Fixture {
     fn new() -> anyhow::Result<Self> {
         let root = tempfile::tempdir()?;
         let repo = Repository::init(root.path().join("repo"))?;
-        let db_path = root.path().join("emacs.d/org-roam.db");
+        let db_path = root.path().join(".emacs.d/org-roam.db");
         fs::create_dir_all(db_path.parent().unwrap())?;
         let db = Connection::open(db_path)?;
         db.execute_batch(

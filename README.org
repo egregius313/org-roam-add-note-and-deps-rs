@@ -53,7 +53,7 @@ checked for a valid user-emacs-directory[fn:emacs-docs-find-init]:
 Unix:
 - ~$HOME/.emacs.d~
 - ~$XDG_CONFIG_HOME/emacs~
-- ~$HOME/config/emacs~
+- ~$HOME/.config/emacs~
 
 Windows:
 - ~%APPDATA%/.emacs.d~
