@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use log::{debug, info};
 use rusqlite::{Connection, Statement};
 
-use crate::RoamFile;
+use crate::{RoamFile, git::workdir_relative_path};
 
 /// Find all file names of notes referenced by a given file in the org-roam database.
 ///
@@ -48,6 +48,25 @@ fn find_files_referenced_by(
 pub struct ReferencedFiles {
     pub notes: Vec<RoamFile>,
     pub assets: Vec<PathBuf>,
+}
+
+impl ReferencedFiles {
+    /// Iterate over the original paths to notes and assets.
+    pub fn paths(&self) -> impl Iterator<Item = &Path> {
+        self.notes
+            .iter()
+            .map(|file| file.as_ref())
+            .chain(self.assets.iter().map(|file| file.as_path()))
+    }
+
+    /// Resolve each path relative to the repository workdir, retaining the original path.
+    pub fn workdir_relative_paths<'a>(
+        &'a self,
+        repo: &'a git2::Repository,
+    ) -> impl Iterator<Item = (&'a Path, anyhow::Result<PathBuf>)> + 'a {
+        self.paths()
+            .map(move |path| (path, workdir_relative_path(repo, path)))
+    }
 }
 
 /// Compute the transitive closure of files starting from a set of initial files,

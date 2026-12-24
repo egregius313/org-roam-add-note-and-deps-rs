@@ -11,14 +11,18 @@ links).
 
 * Nix
 
-The flake supports ~x86_64-linux~, ~aarch64-linux~, and ~aarch64-darwin~.
+Supported systems:
+- ~x86_64-linux~
+- ~aarch64-linux~
+- ~aarch64-darwin~
+
 Build with ~nix build~, run with ~nix run~, or enter a development shell with
 ~nix develop~. If using direnv with nix-direnv, run ~direnv allow~ to load the
 shell automatically.
 
 * Usage
 
-#+begin_src
+#+begin_example
 Add an org-roam note and all its dependencies to the git repository
 
 Usage: add-note-and-deps [OPTIONS] <FILES>...
@@ -30,6 +34,32 @@ Options:
       --add                    Add files to git index instead of printing them
       --exclude-unchanged      Only consider files that are new or modified in git
       --show-all               Show all files, not just modified ones
-      --roam-db <ORG_ROAM_DB>  Path to org-roam database (if not specified, will try to find it in ~/.emacs.d/.local/cache/org-roam.db)
+      --absolute-paths                         Print absolute paths instead of paths relative to the Git workdir
+      --debug                                  Enable debug logging
+      --user-emacs-directory <USER_EMACS_DIRECTORY>  User Emacs directory to use when locating the database
+      --roam-db <ORG_ROAM_DB>                  Path to org-roam database (overrides automatic discovery)
   -h, --help                   Print help
-#+end_src
+#+end_example
+
+Printed paths are relative to the Git workdir by default. Use ~--absolute-paths~
+to print absolute paths instead; ~--add~ always stages paths relative to the
+workdir.
+
+** ~user-emacs-directory~
+
+If ~--user-emacs-directory~ is not specified, the following paths will be
+checked for a valid user-emacs-directory[fn:emacs-docs-find-init]:
+
+Unix:
+- ~$HOME/.emacs.d~
+- ~$XDG_CONFIG_HOME/emacs~
+- ~$HOME/.config/emacs~
+
+Windows:
+- ~%APPDATA%/.emacs.d~
+- ~%LOCALAPPDATA/.emacs.d~
+
+The database is discovered in ~org-roam.db~ under the user Emacs directory
+(or ~.local/cache/org-roam.db~ for Doom Emacs).
+
+[fn:emacs-docs-find-init] Emacs Docs (Find Init): https://emacsdocs.org/docs/emacs/Find-Init
